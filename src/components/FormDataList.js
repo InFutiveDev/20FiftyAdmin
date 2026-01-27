@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './FormDataList.css';
 
-const FormDataList = () => {
+const FormDataList = ({ token }) => {
   const [formData, setFormData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -35,7 +35,9 @@ const FormDataList = () => {
       url.searchParams.append('page', pagination.currentPage);
       url.searchParams.append('limit', pagination.itemsPerPage);
 
-      const response = await fetch(url.toString());
+      const response = await fetch(url.toString(), {
+        headers: token ? { 'x-auth-token': token } : undefined
+      });
       if (!response.ok) throw new Error('Failed to fetch data');
 
       const result = await response.json();
@@ -52,7 +54,7 @@ const FormDataList = () => {
 
   useEffect(() => {
     fetchFormData();
-  }, [pagination.currentPage, pagination.itemsPerPage, searchTerm]);
+  }, [pagination.currentPage, pagination.itemsPerPage, searchTerm, token]);
 
   const formatDate = (dateString) => {
     if (!dateString) return 'N/A';
@@ -88,7 +90,10 @@ const FormDataList = () => {
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this contact?')) return;
 
-    await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+    await fetch(`${API_URL}/${id}`, {
+      method: 'DELETE',
+      headers: token ? { 'x-auth-token': token } : undefined
+    });
     fetchFormData();
   };
 
